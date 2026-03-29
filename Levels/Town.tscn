@@ -1,0 +1,188 @@
+[gd_scene load_steps=21 format=3 uid="uid://town_level_01"]
+
+[ext_resource type="Script" path="res://Levels/Level.gd" id="1_level"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_01"]
+
+[sub_resource type="Sky" id="Sky_01"]
+sky_material = SubResource("ProceduralSkyMaterial_01")
+
+[sub_resource type="Environment" id="Environment_01"]
+background_mode = 2
+sky = SubResource("Sky_01")
+fog_enabled = true
+fog_light_color = Color(0.5, 0.55, 0.6, 1)
+fog_density = 0.02
+
+[sub_resource type="StandardMaterial3D" id="mat_ground"]
+albedo_color = Color(0.28, 0.3, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="mesh_ground"]
+material = SubResource("mat_ground")
+size = Vector3(200, 0.5, 200)
+
+[sub_resource type="BoxShape3D" id="shape_ground"]
+size = Vector3(200, 0.5, 200)
+
+[sub_resource type="StandardMaterial3D" id="mat_road"]
+albedo_color = Color(0.12, 0.12, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="mesh_road_ew"]
+material = SubResource("mat_road")
+size = Vector3(120, 0.2, 16)
+
+[sub_resource type="BoxMesh" id="mesh_road_ns"]
+material = SubResource("mat_road")
+size = Vector3(16, 0.2, 120)
+
+[sub_resource type="StandardMaterial3D" id="mat_bldg_tan"]
+albedo_color = Color(0.76, 0.60, 0.42, 1)
+
+[sub_resource type="StandardMaterial3D" id="mat_bldg_brick"]
+albedo_color = Color(0.62, 0.28, 0.18, 1)
+
+[sub_resource type="BoxMesh" id="mesh_bldg_a"]
+material = SubResource("mat_bldg_tan")
+size = Vector3(18, 14, 18)
+
+[sub_resource type="BoxShape3D" id="shape_bldg_a"]
+size = Vector3(18, 14, 18)
+
+[sub_resource type="BoxMesh" id="mesh_bldg_b"]
+material = SubResource("mat_bldg_brick")
+size = Vector3(14, 18, 14)
+
+[sub_resource type="BoxShape3D" id="shape_bldg_b"]
+size = Vector3(14, 18, 14)
+
+[sub_resource type="BoxMesh" id="mesh_bldg_c"]
+material = SubResource("mat_bldg_tan")
+size = Vector3(22, 10, 20)
+
+[sub_resource type="BoxShape3D" id="shape_bldg_c"]
+size = Vector3(22, 10, 20)
+
+; Square loop: south(z=50) -> east(x=50) -> north(z=-50) -> west(x=-50) -> south
+; Per point: in_tangent, out_tangent, position  (3 Vec3 each)
+[sub_resource type="Curve3D" id="curve_track"]
+bake_interval = 5.0
+_data = {
+"points": PackedVector3Array(-50, 0, 0, 50, 0, 0, 0, 0, 50, 0, 0, 50, 0, 0, -50, 50, 0, 0, 50, 0, 0, -50, 0, 0, 0, 0, -50, 0, 0, -50, 0, 0, 50, -50, 0, 0, -50, 0, 0, 50, 0, 0, 0, 0, 50),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="BoxShape3D" id="shape_checkpoint"]
+size = Vector3(20, 4, 2)
+
+[node name="Town" type="Node3D" node_paths=PackedStringArray("track", "checkpoint")]
+script = ExtResource("1_level")
+track = NodePath("Track")
+checkpoint = NodePath("Track/Checkpoint")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_01")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.7854, 0.5236, 0.0)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("mesh_ground")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("shape_ground")
+
+[node name="Roads" type="Node3D" parent="."]
+
+[node name="Road_South" type="MeshInstance3D" parent="Roads"]
+position = Vector3(0, 0.15, 50)
+mesh = SubResource("mesh_road_ew")
+
+[node name="Road_North" type="MeshInstance3D" parent="Roads"]
+position = Vector3(0, 0.15, -50)
+mesh = SubResource("mesh_road_ew")
+
+[node name="Road_East" type="MeshInstance3D" parent="Roads"]
+position = Vector3(50, 0.15, 0)
+mesh = SubResource("mesh_road_ns")
+
+[node name="Road_West" type="MeshInstance3D" parent="Roads"]
+position = Vector3(-50, 0.15, 0)
+mesh = SubResource("mesh_road_ns")
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Building_NE" type="StaticBody3D" parent="Buildings"]
+position = Vector3(75, 7, -75)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Buildings/Building_NE"]
+mesh = SubResource("mesh_bldg_a")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/Building_NE"]
+shape = SubResource("shape_bldg_a")
+
+[node name="Building_SE" type="StaticBody3D" parent="Buildings"]
+position = Vector3(75, 9, 75)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Buildings/Building_SE"]
+mesh = SubResource("mesh_bldg_b")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/Building_SE"]
+shape = SubResource("shape_bldg_b")
+
+[node name="Building_SW" type="StaticBody3D" parent="Buildings"]
+position = Vector3(-75, 5, 75)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Buildings/Building_SW"]
+mesh = SubResource("mesh_bldg_c")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/Building_SW"]
+shape = SubResource("shape_bldg_c")
+
+[node name="Building_NW" type="StaticBody3D" parent="Buildings"]
+position = Vector3(-75, 9, -75)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Buildings/Building_NW"]
+mesh = SubResource("mesh_bldg_b")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/Building_NW"]
+shape = SubResource("shape_bldg_b")
+
+[node name="Building_Center" type="StaticBody3D" parent="Buildings"]
+position = Vector3(0, 7, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Buildings/Building_Center"]
+mesh = SubResource("mesh_bldg_a")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/Building_Center"]
+shape = SubResource("shape_bldg_a")
+
+[node name="Track" type="Path3D" parent="."]
+curve = SubResource("curve_track")
+
+[node name="Checkpoint" type="Area3D" parent="Track"]
+position = Vector3(0, 1, 50)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Track/Checkpoint"]
+shape = SubResource("shape_checkpoint")
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="Marker3D" type="Marker3D" parent="SpawnPoints" groups=["spawn_points"]]
+position = Vector3(-6, 0.5, 42)
+
+[node name="Marker3D2" type="Marker3D" parent="SpawnPoints" groups=["spawn_points"]]
+position = Vector3(6, 0.5, 42)
+
+[node name="Marker3D3" type="Marker3D" parent="SpawnPoints" groups=["spawn_points"]]
+position = Vector3(-6, 0.5, 56)
+
+[node name="Marker3D4" type="Marker3D" parent="SpawnPoints" groups=["spawn_points"]]
+position = Vector3(6, 0.5, 56)
+
+[node name="Marker3D5" type="Marker3D" parent="SpawnPoints" groups=["spawn_points"]]
+position = Vector3(-6, 0.5, 62)
